@@ -21,6 +21,11 @@ Then restart VSCodium.
 
 VSCodium reads `product.json` from its user configuration folder and uses it over the `product.json` of the application.
 The script sets `extensionsGallery` in `~/.config/VSCodium/product.json` and keeps the other keys of the file.
+It sets every gallery address, including `latestUrlTemplate` and `controlUrl`, so no request goes to Open VSX.
+The extension control list is the one that Visual Studio Code uses.
+
+If the existing file is not a valid JSON object, the script stops and does not change it.
+If another tool manages this file, for example a dotfiles manager, set the same value there: that tool overwrites changes made by the script.
 
 - It needs no root access.
 - The file survives VSCodium updates. An update replaces `/usr/share/codium/resources/app/product.json`, so a change to that file is lost.
