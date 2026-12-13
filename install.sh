@@ -10,6 +10,10 @@
 set -eu
 
 configuration="${XDG_CONFIG_HOME:-$HOME/.config}/VSCodium"
+if [ "$#" -gt 1 ]; then
+    echo "Too many arguments. Usage: sh install.sh [--flatpak]" >&2
+    exit 2
+fi
 case "${1:-}" in
     "") ;;
     --flatpak) configuration="$HOME/.var/app/com.vscodium.codium/config/VSCodium" ;;
