@@ -1,9 +1,45 @@
-#!/bin/bash
+#!/bin/sh
+# Points VSCodium at the Microsoft extension marketplace.
+#
+# VSCodium reads product.json from its user configuration folder and uses it
+# over the product.json of the application. This file survives VSCodium
+# updates, and writing it needs no root access.
+#
+# Usage: sh Install.sh            (Debian, RPM, AppImage and tar.gz VSCodium)
+#        sh Install.sh --flatpak  (Flatpak VSCodium, com.vscodium.codium)
+set -eu
 
-# Backup the original product.json file
-cp /usr/share/codium/resources/app/product.json /usr/share/codium/resources/app/product.json.backup
+configuration="${XDG_CONFIG_HOME:-$HOME/.config}/VSCodium"
+if [ "${1:-}" = "--flatpak" ]; then
+    configuration="$HOME/.var/app/com.vscodium.codium/config/VSCodium"
+fi
+file="$configuration/product.json"
 
-# Replace the serviceUrl, itemUrl, cacheUrl, controlUrl, and recommendationsUrl with the VS Code Marketplace URLs
-cat /usr/share/codium/resources/app/product.json.backup | \
-  sed 's|"serviceUrl": "https://open-vsx.org/vscode/gallery",|"serviceUrl": "https://marketplace.visualstudio.com/_apis/public/gallery",|' | \
-  sed 's|"itemUrl": "https://open-vsx.org/vscode/item"|"itemUrl": "https://marketplace.visualstudio.com/items",\n\t\t"cacheUrl": "https://vscode.blob.core.windows.net/gallery/index",\n\t\t"controlUrl": "",\n\t\t"recommendationsUrl": ""|' > /usr/share/codium/resources/app/product.json
+mkdir -p "$configuration"
+
+# Merge the gallery into an existing file, so its other keys stay.
+python3 - "$file" <<'PYTHON'
+import json
+import os
+import sys
+
+path = sys.argv[1]
+product = {}
+if os.path.exists(path) and os.path.getsize(path) > 0:
+    with open(path, encoding="utf-8") as stream:
+        product = json.load(stream)
+
+product["extensionsGallery"] = {
+    "serviceUrl": "https://marketplace.visualstudio.com/_apis/public/gallery",
+    "itemUrl": "https://marketplace.visualstudio.com/items",
+    "cacheUrl": "https://vscode.blob.core.windows.net/gallery/index",
+    "controlUrl": "",
+    "recommendationsUrl": "",
+}
+
+with open(path, "w", encoding="utf-8") as stream:
+    json.dump(product, stream, indent=2)
+    stream.write("\n")
+PYTHON
+
+echo "Wrote $file. Restart VSCodium."
