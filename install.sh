@@ -5,8 +5,8 @@
 # over the product.json of the application. This file survives VSCodium
 # updates, and writing it needs no root access.
 #
-# Usage: sh Install.sh            (Debian, RPM, AppImage and tar.gz VSCodium)
-#        sh Install.sh --flatpak  (Flatpak VSCodium, com.vscodium.codium)
+# Usage: sh install.sh            (Debian, RPM, AppImage and tar.gz VSCodium)
+#        sh install.sh --flatpak  (Flatpak VSCodium, com.vscodium.codium)
 set -eu
 
 configuration="${XDG_CONFIG_HOME:-$HOME/.config}/VSCodium"

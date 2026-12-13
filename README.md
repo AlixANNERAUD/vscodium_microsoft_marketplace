@@ -6,13 +6,13 @@ Use it for extensions that Open VSX does not publish, for example the Microsoft 
 ## Usage
 
 ```sh
-sh Install.sh
+sh install.sh
 ```
 
 For the Flatpak version of VSCodium:
 
 ```sh
-sh Install.sh --flatpak
+sh install.sh --flatpak
 ```
 
 Then restart VSCodium.
